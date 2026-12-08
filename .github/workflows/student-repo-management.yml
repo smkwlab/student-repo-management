@@ -69,17 +69,23 @@ jobs:
       - name: Process repository request
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          # イベント由来の値は式展開で run に埋め込まず、必ず env 経由で渡す。
+          # Issue のタイトル・本文は投稿者が自由に書けるため、スクリプトへ直接
+          # 展開するとシェルの構文として解釈されてしまう。
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
-          if [ "${{ github.event_name }}" = "issues" ]; then
+          if [ "$EVENT_NAME" = "issues" ]; then
             # 単一Issue処理
             echo "🎯 単一Issue処理モード"
-            echo "Issue #${{ github.event.issue.number }}: ${{ github.event.issue.title }}"
+            echo "Issue #${ISSUE_NUMBER}: ${ISSUE_TITLE}"
 
             # process-pending-issues.shを使用してIssue処理
             # トリガーとなった Issue 番号を渡して該当Issueのみ確実に処理（Bug #495）。
             # --limit 1 は pending の先頭を拾うため同時多発時に取り違える。
-            if bash scripts/process-pending-issues.sh --issue "${{ github.event.issue.number }}"; then
+            if bash scripts/process-pending-issues.sh --issue "$ISSUE_NUMBER"; then
               echo "✅ Issue処理完了"
               echo "PROTECTION_SUCCESS=true" >> "$GITHUB_ENV"
 
@@ -90,12 +96,11 @@ jobs:
               fi
 
               # リポジトリタイプ判定
-              issue_title="${{ github.event.issue.title }}"
-              if [[ "$issue_title" == *"-wr"* ]]; then
+              if [[ "$ISSUE_TITLE" == *"-wr"* ]]; then
                 echo "REPO_TYPE=wr" >> "$GITHUB_ENV"
-              elif [[ "$issue_title" == *"-sotsuron"* ]]; then
+              elif [[ "$ISSUE_TITLE" == *"-sotsuron"* ]]; then
                 echo "REPO_TYPE=sotsuron" >> "$GITHUB_ENV"
-              elif [[ "$issue_title" == *"-master"* || "$issue_title" == *"-thesis"* ]]; then
+              elif [[ "$ISSUE_TITLE" == *"-master"* || "$ISSUE_TITLE" == *"-thesis"* ]]; then
                 echo "REPO_TYPE=master" >> "$GITHUB_ENV"
               fi
             else
@@ -121,16 +126,20 @@ jobs:
       - name: Summary
         # 失敗時もサマリを出す（step 失敗で後続が skip されないよう always）
         if: always() && env.PROTECTION_SUCCESS != ''
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
           if [ "${PROTECTION_SUCCESS}" != "true" ]; then
             echo "❌ 処理に失敗しました。詳細は Process repository request のログと job summary を参照してください。"
-            echo "対象Issue: #${{ github.event.issue.number }}"
+            echo "対象Issue: #${ISSUE_NUMBER}"
             exit 0
           fi
           echo "✅ 処理完了サマリー"
-          echo "処理されたIssue: #${{ github.event.issue.number }}"
-          echo "学生ID: ${{ env.STUDENT_ID }}"
-          echo "リポジトリタイプ: ${{ env.REPO_TYPE }}"
+          echo "処理されたIssue: #${ISSUE_NUMBER}"
+          # STUDENT_ID / REPO_TYPE は前ステップが GITHUB_ENV に書いた値。
+          # 一括処理モードでは未設定なので既定値を空にしておく。
+          echo "学生ID: ${STUDENT_ID:-}"
+          echo "リポジトリタイプ: ${REPO_TYPE:-}"
           echo "完了時刻: $(date '+%Y-%m-%d %H:%M:%S UTC')"
           echo
           echo "📋 process-pending-issues.sh が以下の処理を完了:"
