@@ -13,6 +13,11 @@ name: Audit Branch Protection
     - cron: "0 0 * * 1"
   workflow_dispatch:
 
+# GitHub への操作はすべて GitHub App のトークンで行う。GITHUB_TOKEN は使わない
+# ので、既定の権限は最小にしておく。
+permissions:
+  contents: read
+
 jobs:
   audit:
     runs-on: ubuntu-latest
