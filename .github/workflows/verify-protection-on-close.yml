@@ -14,6 +14,10 @@ name: Verify Protection on Close
   issues:
     types: [closed]
 
+# checkout もせず、GitHub への操作はすべて GitHub App のトークンで行う。
+# GITHUB_TOKEN には何も許可しない。
+permissions: {}
+
 jobs:
   verify-protection:
     runs-on: ubuntu-latest

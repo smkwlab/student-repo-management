@@ -11,6 +11,11 @@ name: Student Repository Management
         default: 'false'
         type: boolean
 
+# GitHub への操作はすべて GitHub App のトークンで行う。GITHUB_TOKEN は使わない
+# ので、既定の権限は最小にしておく。
+permissions:
+  contents: read
+
 jobs:
   manage-repositories:
     runs-on: ubuntu-latest
