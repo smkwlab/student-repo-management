@@ -45,6 +45,16 @@ Windows 側に入れた gh は WSL から見えません。
 [pcenv 9.5.1](https://www.nw.is.kyusan-u.ac.jp/pcenv/#951-windows-の場合)
 のとおり、Ubuntu の中にインストールしてください。
 
+### `❌ GitHub CLI にログインしていません` で止まる
+
+`gh auth status` で `Logged in to github.com` と出ない場合も同じです。
+GitHub CLI は入っていますが、まだログインしていません。
+[pcenv 9.5.3](https://www.nw.is.kyusan-u.ac.jp/pcenv/#953-認証)
+のとおり `gh auth login` を実行してください（Windows では Ubuntu の中で実行します）。
+
+ログインは PC ごとに一度で済みます。`gh auth status` で `Logged in to github.com` と
+出ているなら、リポジトリを作るたびに `gh auth login` をやり直す必要はありません。
+
 ### `SSL certificate problem: unable to get local issuer certificate` で止まる（Windows）
 
 WSL の Ubuntu が古く、サポートが終了している可能性があります。サポートが切れると証明書の
