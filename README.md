@@ -42,12 +42,10 @@ bash <(curl -fsSL https://repo-setup.smkwlab.net) latex
 > 末尾の `thesis` / `wr` / `latex` / `ise` / `poster` が文書タイプとして `setup.sh` に渡されます。
 
 **実行手順:**
-1. GitHub CLI がある場合：
-   - `gh auth login` でGitHubにログイン
-   - 上記コマンドを実行（自動認証）
-2. GitHub CLI がない場合：
-   - 上記コマンドを実行
-   - GitHub認証：ワンタイムコードをブラウザで入力
+1. `gh auth status` で GitHub CLI にログインしているか確認
+   - `Logged in to github.com` と出れば、そのまま次へ（`gh auth login` をやり直す必要はありません）
+   - 出ない場合や `gh` が見つからない場合は [docs/PREREQUISITES.md](docs/PREREQUISITES.md) を参照
+2. 上記コマンドを実行
 3. 学籍番号を入力
 4. 自動でリポジトリ作成・セットアップ完了
 
@@ -87,7 +85,7 @@ INDIVIDUAL_MODE=true bash <(curl -fsSL https://repo-setup.smkwlab.net) latex
 | 進捗管理 | ❌ なし | ✅ 組織レベル |
 
 **実行手順:**
-1. `gh auth login` でGitHubにログイン
+1. `gh auth status` で GitHub CLI にログインしているか確認（未ログインの場合のみ `gh auth login` を実行）
 2. 上記コマンドを実行
 3. リポジトリ名のベースを入力（例: your-username, my-thesis など）
 4. 個人用LaTeX環境が自動設定されます
