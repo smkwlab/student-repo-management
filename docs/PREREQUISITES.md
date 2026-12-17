@@ -19,12 +19,11 @@ Docker Desktop・VS Code・GitHub CLI）がすべて揃います。
 **Windows では WSL (Ubuntu) の中で実行します。**
 
 ```bash
-gh --version      # GitHub CLI が入っているか
-gh auth status    # 認証できているか（Logged in to github.com と出る）
+gh auth status    # GitHub CLI が入っていて、認証できているか（Logged in to github.com と出る）
 docker info       # Docker が使えるか
 ```
 
-3 つとも通れば、リポジトリを作成できます。
+2 つとも通れば、リポジトリを作成できます。
 
 ## うまくいかないとき
 
